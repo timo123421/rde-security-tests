@@ -1,0 +1,60 @@
+[package]
+name = "rde-security-tests"
+version = "0.1.0"
+edition = "2021"
+description = "Adversarial security testing and defense validation framework for a Rust-based remote disk encryption management platform"
+license = "Apache-2.0 OR MIT"
+
+[lib]
+name = "rde_security_tests"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rde-security-tests"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+aes = "0.8"
+chrono = { version = "0.4", features = ["serde"] }
+hkdf = "0.12"
+hmac = "0.12"
+rand = "0.8"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+uuid = { version = "1.10", features = ["v4", "serde"] }
+xts-mode = "0.5"
+zeroize = { version = "1.8", features = ["derive"] }
+
+[[test]]
+name = "cryptography"
+path = "security_tests/cryptography/mod.rs"
+
+[[test]]
+name = "post_quantum"
+path = "security_tests/post_quantum/mod.rs"
+
+[[test]]
+name = "communication"
+path = "security_tests/communication/mod.rs"
+
+[[test]]
+name = "authentication"
+path = "security_tests/authentication/mod.rs"
+
+[[test]]
+name = "authorization"
+path = "security_tests/authorization/mod.rs"
+
+[[test]]
+name = "endpoint"
+path = "security_tests/endpoint/mod.rs"
+
+[[test]]
+name = "recovery"
+path = "security_tests/recovery/mod.rs"
+
+[[test]]
+name = "monitoring"
+path = "security_tests/monitoring/mod.rs"
