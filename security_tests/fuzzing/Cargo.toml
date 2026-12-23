@@ -1,0 +1,21 @@
+[package]
+name = "rde-security-tests-fuzz"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+rde-security-tests = { path = "../.." }
+
+[[bin]]
+name = "fuzz_protocol_parser"
+path = "fuzz_protocol_parser.rs"
+test = false
+doc = false
+bench = false
