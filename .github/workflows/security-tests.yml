@@ -1,0 +1,87 @@
+name: Adversarial Security Testing & Defense Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly continuous validation (Module 11)
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  security-validation:
+    name: Security Test Suite & Report Generation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy with strict warnings
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Execute automated security test suites
+        run: cargo test --all-targets -- --nocapture
+
+      - name: Generate JSON and Markdown security assessment reports
+        run: cargo run --release
+
+      - name: Upload security assessment reports
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-assessment-reports
+          path: |
+            security_tests/reports/security_assessment.json
+            security_tests/reports/security_assessment.md
+          retention-days: 90
+
+  dependency-and-supply-chain:
+    name: Dependency Audit (cargo-audit & cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install security audit tools
+        run: cargo install cargo-audit cargo-deny --locked
+
+      - name: Run cargo audit
+        run: cargo audit
+
+      - name: Run cargo deny
+        run: cargo deny check
+
+  miri-undefined-behavior:
+    name: Miri Memory Safety Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust nightly with Miri
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: miri
+
+      - name: Run Miri on library unit tests
+        run: cargo +nightly miri test --lib
